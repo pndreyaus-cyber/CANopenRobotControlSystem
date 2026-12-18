@@ -1,20 +1,21 @@
 # vision-centroid-lib
 
-Мини-библиотека для:
-- детекции объектов через Ultralytics YOLO,
-- поиска белого контура внутри найденного bbox,
-- возврата координат центроида в миллиметрах.
+A small library for:
 
-## Что дает библиотека
+- detecting objects with Ultralytics YOLO,
+- finding a white contour inside each detected bounding box,
+- returning centroid coordinates in millimeters.
 
-Главные пользовательские варианты использования:
+## Features
 
-- функциональный API: `configure_detector(...)`, `has_objects(frame)`, `get_centroids_mm(frame)`
-- объектный API: `WhiteObjectCentroidDetector(...).has_objects(frame)` и `WhiteObjectCentroidDetector(...).get_centroids_mm(frame)`
+The library provides two main interfaces:
 
-Дополнительно есть `process_frame(frame)`, если нужен кадр с аннотациями.
+- Functional API: `configure_detector(...)`, `has_objects(frame)`, `get_centroids_mm(frame)`
+- Object-oriented API: `WhiteObjectCentroidDetector(...).has_objects(frame)` and `WhiteObjectCentroidDetector(...).get_centroids_mm(frame)`
 
-## Структура
+Use `process_frame(frame)` if you also need an annotated frame.
+
+## Project structure
 
 ```text
 vision_centroid_lib/
@@ -29,7 +30,7 @@ vision_centroid_lib/
 └── README.md
 ```
 
-## Установка без Docker
+## Installation without Docker
 
 ```bash
 python -m venv .venv
@@ -53,7 +54,7 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-## Использование в своем коде
+## Using the library in your code
 
 ```python
 import cv2
@@ -70,7 +71,7 @@ configure_detector(
 cap = cv2.VideoCapture(0)
 ret, frame = cap.read()
 if not ret:
-    raise RuntimeError("Не удалось получить кадр")
+    raise RuntimeError("Failed to capture a frame")
 
 flag = has_objects(frame)
 centroids = get_centroids_mm(frame)
@@ -79,41 +80,41 @@ print(int(flag))
 print(centroids)
 ```
 
-## Поведение функций
+## Function behavior
 
-### 1. Проверка наличия объектов
+### 1. Checking for objects
 
 ```python
 flag = detector.has_objects(frame)
 print(int(flag))
 ```
 
-- `0` — ничего не найдено
-- `1` — найден хотя бы один объект с вычисленным центроидом
+- `0` — no objects found
+- `1` — at least one object found with a computed centroid
 
-### 2. Получение координат центроидов
+### 2. Getting centroid coordinates
 
 ```python
 centroids = detector.get_centroids_mm(frame)
 ```
 
-Пример результата:
+Example result:
 
 ```python
 [(123.45, 87.11), (200.02, 54.88)]
 ```
 
-Если объектов нет, вернется пустой список:
+If no objects are found, the function returns an empty list:
 
 ```python
 []
 ```
 
-## Важное замечание
+## Frame caching
 
-В библиотеке уже добавлен простой кэш последнего кадра. Поэтому если ты подряд вызываешь `has_objects(frame)` и `get_centroids_mm(frame)` для одного и того же объекта `frame`, повторный запуск YOLO для этого же кадра не выполняется.
+The library caches the most recently processed frame. If you call `has_objects(frame)` and then `get_centroids_mm(frame)` on the same `frame` object, YOLO is not run again for that frame.
 
-Если нужна максимально явная и контролируемая обработка, используй:
+For explicit control over frame processing, use:
 
 ```python
 result = detector.process_frame(frame)
@@ -121,22 +122,22 @@ flag = result.found_objects
 centroids = result.centroids_mm
 ```
 
-Так обработка кадра выполняется один раз.
+This processes the frame once.
 
 ## Docker
 
-Docker-режим удобен для воспроизводимой среды, но для работы с обычной веб-камерой и `cv2.imshow()` на другом ПК часто проще использовать обычный `venv` + `requirements.txt`.
+Docker provides a reproducible environment. However, when using a standard webcam and `cv2.imshow()` on another computer, a regular `venv` with `requirements.txt` is often easier to set up.
 
-Если нужен headless-запуск без GUI, можно собрать контейнер:
+For headless operation without a GUI, build the container:
 
 ```bash
 docker build -t vision-centroid-lib .
 ```
 
-Запуск:
+Run it with:
 
 ```bash
 docker run --rm -it vision-centroid-lib
 ```
 
-Для серверного режима без окон в контейнере используется `opencv-python-headless`.
+The container uses `opencv-python-headless` for server operation without display windows.
